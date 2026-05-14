@@ -15,7 +15,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
@@ -35,32 +35,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             _buildSectionHeader(context, 'PREFERENCES'),
             _buildToggleItem(
-              context, 
-              'Push Notifications', 
+              context,
+              'Push Notifications',
               'Receive alerts for new arrivals and orders.',
-              _notifications, 
-              (val) => setState(() => _notifications = val)
+              _notifications,
+              (val) => setState(() => _notifications = val),
             ),
             _buildToggleItem(
-              context, 
-              'Newsletter', 
+              context,
+              'Newsletter',
               'Get weekly fashion edits and style guides.',
-              _newsletter, 
-              (val) => setState(() => _newsletter = val)
+              _newsletter,
+              (val) => setState(() => _newsletter = val),
             ),
             _buildToggleItem(
-              context, 
-              'Dark Appearance', 
+              context,
+              'Dark Appearance',
               'Switch to a darker tonal palette.',
-              _darkMode, 
-              (val) => setState(() => _darkMode = val)
+              _darkMode,
+              (val) => setState(() => _darkMode = val),
             ),
-            
+
             _buildSectionHeader(context, 'ACCOUNT & LEGAL'),
             _buildLinkItem(context, 'Privacy Policy'),
             _buildLinkItem(context, 'Terms of Service'),
             _buildLinkItem(context, 'App Version', trailing: '1.0.2'),
-            
+
             const SizedBox(height: 48),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -94,12 +94,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildToggleItem(BuildContext context, String title, String subtitle, bool value, ValueChanged<bool> onChanged) {
+  Widget _buildToggleItem(
+    BuildContext context,
+    String title,
+    String subtitle,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
-        color: value 
+        color: value
             ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.1)
             : Colors.transparent,
       ),
@@ -135,7 +141,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildLinkItem(BuildContext context, String title, {String? trailing}) {
+  Widget _buildLinkItem(
+    BuildContext context,
+    String title, {
+    String? trailing,
+  }) {
     final theme = Theme.of(context);
     return InkWell(
       onTap: () {},

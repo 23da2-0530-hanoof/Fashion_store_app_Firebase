@@ -13,9 +13,7 @@ class CartScreen extends StatelessWidget {
     final cartProvider = context.watch<CartProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Shopping Cart'),
-      ),
+      appBar: AppBar(title: const Text('Shopping Cart')),
       body: cartProvider.items.isEmpty
           ? Center(
               child: Text(
@@ -32,56 +30,68 @@ class CartScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 16.0),
                   child: Row(
                     children: [
-                      // Item Image
                       Container(
                         width: 100,
                         height: 120,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           image: DecorationImage(
-                            image: NetworkImage(item.product['image']),
+                            image: NetworkImage(item.product.image),
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                       const SizedBox(width: 16),
-                      // Item Details
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              item.product['name'],
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                              item.product.name,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              'Size: ${item.size}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  'Size: ${item.size}',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.6),
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              item.product['price'],
+                              'LKR ${item.product.price.toStringAsFixed(2)}',
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             const SizedBox(height: 16),
-                            // Quantity Controls
                             Row(
                               children: [
                                 _buildQuantityBtn(Icons.remove, () {
-                                  cartProvider.updateQuantity(index, item.quantity - 1);
+                                  cartProvider.updateQuantity(
+                                    index,
+                                    item.quantity - 1,
+                                  );
                                 }),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                  ),
                                   child: Text('${item.quantity}'),
                                 ),
                                 _buildQuantityBtn(Icons.add, () {
-                                  cartProvider.updateQuantity(index, item.quantity + 1);
+                                  cartProvider.updateQuantity(
+                                    index,
+                                    item.quantity + 1,
+                                  );
                                 }),
                               ],
                             ),
@@ -105,7 +115,9 @@ class CartScreen extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
             border: Border(
-              top: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+              top: BorderSide(
+                color: theme.colorScheme.outline.withValues(alpha: 0.1),
+              ),
             ),
           ),
           child: Column(
@@ -115,7 +127,10 @@ class CartScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Subtotal', style: theme.textTheme.titleMedium),
-                  Text('LKR ${cartProvider.totalPrice.toStringAsFixed(2)}', style: theme.textTheme.titleMedium),
+                  Text(
+                    'LKR ${cartProvider.totalPrice.toStringAsFixed(2)}',
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -130,7 +145,12 @@ class CartScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Total', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Total',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   Text(
                     'LKR ${cartProvider.totalPrice.toStringAsFixed(2)}',
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -144,9 +164,11 @@ class CartScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: cartProvider.items.isEmpty ? null : () {
-                    Navigator.pushNamed(context, AppRoutes.checkout);
-                  },
+                  onPressed: cartProvider.items.isEmpty
+                      ? null
+                      : () {
+                          Navigator.pushNamed(context, AppRoutes.checkout);
+                        },
                   child: const Text('PROCEED TO CHECKOUT'),
                 ),
               ),
@@ -156,7 +178,6 @@ class CartScreen extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildQuantityBtn(IconData icon, VoidCallback onPressed) {
     return InkWell(

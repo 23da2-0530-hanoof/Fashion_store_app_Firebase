@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Brand Colors mapped from Tailwind config
   static const Color background = Color(0xFFFAFAF5);
   static const Color onBackground = Color(0xFF1A1C19);
   static const Color primary = Color(0xFF00322A);
@@ -10,17 +9,13 @@ class AppTheme {
   static const Color surface = Color(0xFFFAFAF5);
   static const Color surfaceContainerHighest = Color(0xFFE3E3DE);
   static const Color error = Color(0xFFBA1A1A);
-  
+
   static const Color tertiary = Color(0xFF735C00);
-  
-  // Gradients
+
   static const LinearGradient editorialGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF00322A),
-      Color(0xFF1A1C19),
-    ],
+    colors: [Color(0xFF00322A), Color(0xFF1A1C19)],
   );
 
   static final ThemeData lightTheme = ThemeData(
@@ -59,14 +54,8 @@ class AppTheme {
         fontWeight: FontWeight.w600,
         color: onBackground,
       ),
-      bodyLarge: GoogleFonts.inter(
-        fontSize: 16,
-        color: onBackground,
-      ),
-      bodyMedium: GoogleFonts.inter(
-        fontSize: 14,
-        color: onBackground,
-      ),
+      bodyLarge: GoogleFonts.inter(fontSize: 16, color: onBackground),
+      bodyMedium: GoogleFonts.inter(fontSize: 14, color: onBackground),
       labelLarge: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -89,9 +78,7 @@ class AppTheme {
       style: ElevatedButton.styleFrom(
         backgroundColor: primary,
         foregroundColor: onPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
         elevation: 0,
       ),
@@ -100,9 +87,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: primary,
         side: const BorderSide(color: primary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
       ),
     ),
@@ -137,9 +122,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       color: surface,
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );
 }

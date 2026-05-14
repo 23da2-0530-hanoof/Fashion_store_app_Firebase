@@ -15,6 +15,7 @@ import '../screens/settings_screen.dart';
 
 import '../screens/add_address_screen.dart';
 import '../screens/add_payment_screen.dart';
+import '../models/address_model.dart';
 
 import '../screens/checkout_screen.dart';
 
@@ -36,26 +37,97 @@ class AppRoutes {
   static const String addAddress = '/add-address';
   static const String addPayment = '/add-payment';
 
-  static Map<String, WidgetBuilder> getRoutes() {
-    return {
-      splash: (context) => const SplashScreen(),
-      login: (context) => const LoginScreen(),
-      registration: (context) => const RegistrationScreen(),
-      home: (context) => const HomeScreen(),
-      productListing: (context) => const ProductListingScreen(),
-      productDetails: (context) => const ProductDetailsScreen(),
-      cart: (context) => const CartScreen(),
-      checkout: (context) => const CheckoutScreen(),
-      profile: (context) => const ProfileScreen(),
-      orders: (context) => const OrdersScreen(),
-      wishlist: (context) => const WishlistScreen(),
-      addresses: (context) => const AddressesScreen(),
-      payment: (context) => const PaymentScreen(),
-      settings: (context) => const SettingsScreen(),
-      addAddress: (context) => const AddAddressScreen(),
-      addPayment: (context) => const AddPaymentScreen(),
-    };
+  static Route<dynamic> onGenerateRoute(RouteSettings routeSettings) {
+    switch (routeSettings.name) {
+      case splash:
+        return MaterialPageRoute(
+          builder: (_) => const SplashScreen(),
+          settings: routeSettings,
+        );
+      case login:
+        return MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+          settings: routeSettings,
+        );
+      case registration:
+        return MaterialPageRoute(
+          builder: (_) => const RegistrationScreen(),
+          settings: routeSettings,
+        );
+      case home:
+        return MaterialPageRoute(
+          builder: (_) => const HomeScreen(),
+          settings: routeSettings,
+        );
+      case productListing:
+        return MaterialPageRoute(
+          builder: (_) => const ProductListingScreen(),
+          settings: routeSettings,
+        );
+      case productDetails:
+        return MaterialPageRoute(
+          builder: (_) => const ProductDetailsScreen(),
+          settings: routeSettings,
+        );
+      case cart:
+        return MaterialPageRoute(
+          builder: (_) => const CartScreen(),
+          settings: routeSettings,
+        );
+      case checkout:
+        return MaterialPageRoute(
+          builder: (_) => const CheckoutScreen(),
+          settings: routeSettings,
+        );
+      case profile:
+        return MaterialPageRoute(
+          builder: (_) => const ProfileScreen(),
+          settings: routeSettings,
+        );
+      case orders:
+        return MaterialPageRoute(
+          builder: (_) => const OrdersScreen(),
+          settings: routeSettings,
+        );
+      case wishlist:
+        return MaterialPageRoute(
+          builder: (_) => const WishlistScreen(),
+          settings: routeSettings,
+        );
+      case addresses:
+        return MaterialPageRoute(
+          builder: (_) => const AddressesScreen(),
+          settings: routeSettings,
+        );
+      case payment:
+        return MaterialPageRoute(
+          builder: (_) => const PaymentScreen(),
+          settings: routeSettings,
+        );
+      case settings:
+        return MaterialPageRoute(
+          builder: (_) => const SettingsScreen(),
+          settings: routeSettings,
+        );
+      case addAddress:
+        final address = routeSettings.arguments as AddressModel?;
+        return MaterialPageRoute(
+          builder: (_) => AddAddressScreen(address: address),
+          settings: routeSettings,
+        );
+      case addPayment:
+        return MaterialPageRoute(
+          builder: (_) => const AddPaymentScreen(),
+          settings: routeSettings,
+        );
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(
+              child: Text('No route defined for ${routeSettings.name}'),
+            ),
+          ),
+        );
+    }
   }
 }
-
-

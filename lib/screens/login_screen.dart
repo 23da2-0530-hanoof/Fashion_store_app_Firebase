@@ -23,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),
       body: SingleChildScrollView(
@@ -40,7 +41,9 @@ class _LoginScreenState extends State<LoginScreen> {
             Text(
               'Enter your credentials to continue',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -65,22 +68,35 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () {
-                context.read<AuthProvider>().login(
-                  _emailController.text,
-                  _passwordController.text,
-                );
-                Navigator.pushReplacementNamed(context, AppRoutes.home);
-              },
-              child: const Text('LOGIN'),
+              onPressed: authProvider.isLoading
+                  ? null
+                  : () async {
+                      final success = await authProvider.login(
+                        _emailController.text.trim(),
+                        _passwordController.text.trim(),
+                      );
+                      if (success && context.mounted) {
+                        Navigator.pushReplacementNamed(context, AppRoutes.home);
+                      } else if (authProvider.error != null &&
+                          context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(authProvider.error!)),
+                        );
+                      }
+                    },
+              child: authProvider.isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text('LOGIN'),
             ),
             const SizedBox(height: 16),
-            TextButton(
-              onPressed: () {
-                // Implement forgot password navigation or flow
-              },
-              child: const Text('Forgot Password?'),
-            ),
+            TextButton(onPressed: () {}, child: const Text('Forgot Password?')),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () {

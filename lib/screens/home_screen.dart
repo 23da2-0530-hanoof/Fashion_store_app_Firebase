@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../core/routes.dart';
+import '../providers/product_provider.dart';
+import '../providers/auth_provider.dart';
+import '../providers/user_provider.dart';
+import '../models/product_model.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,39 +18,24 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   int _selectedCategoryIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authProvider = context.read<AuthProvider>();
+      final userProvider = context.read<UserProvider>();
+      if (authProvider.uid != null && userProvider.currentUser == null) {
+        userProvider.fetchUser(authProvider.uid!);
+      }
+    });
+  }
+
   final List<String> categories = [
     'All',
     'Dresses',
     'Tops',
     'Accessories',
     'Shoes',
-  ];
-
-  final List<Map<String, dynamic>> featuredProducts = [
-    {
-      'name': 'Silk Evening Dress',
-      'price': 'LKR 2999.00',
-      'image': 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=800&q=80',
-      'category': 'DRESSES',
-    },
-    {
-      'name': 'Velvet Blouse',
-      'price': 'LKR 1297.00',
-      'image': 'https://images.unsplash.com/photo-1550639525-c97d455acf70?w=800&q=80',
-      'category': 'TOPS',
-    },
-    {
-      'name': 'Leather Handbag',
-      'price': 'LKR 4500.00',
-      'image': 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=800&q=80',
-      'category': 'ACCESSORIES',
-    },
-    {
-      'name': 'Black Sunglasses',
-      'price': 'LKR 1800.00',
-      'image': 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80',
-      'category': 'ACCESSORIES',
-    },
   ];
 
   void _onItemTapped(int index) {
@@ -90,17 +81,14 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            // Banner Section
             _buildBanner(context),
 
             const SizedBox(height: 32),
 
-            // Categories
             _buildCategoriesSection(context),
 
             const SizedBox(height: 32),
 
-            // Featured Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Row(
@@ -114,7 +102,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.productListing),
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.productListing),
                     child: Text(
                       'See All',
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -129,7 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 16),
 
-            // Featured Grid
             _buildFeaturedGrid(context),
 
             const SizedBox(height: 32),
@@ -198,7 +186,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             OutlinedButton(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.productListing),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.productListing),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Colors.white),
                 foregroundColor: Colors.white,
@@ -261,20 +250,42 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildFeaturedGrid(BuildContext context) {
     final theme = Theme.of(context);
     final selectedCategory = categories[_selectedCategoryIndex].toUpperCase();
-    
-    final filteredProducts = selectedCategory == 'ALL'
-        ? featuredProducts
-        : featuredProducts.where((p) => p['category'] == selectedCategory).toList();
+    final productProvider = Provider.of<ProductProvider>(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: filteredProducts.isEmpty 
-        ? Container(
-            height: 200,
-            alignment: Alignment.center,
-            child: Text('No products found in this category.', style: theme.textTheme.bodyMedium),
-          )
-        : GridView.builder(
+      child: StreamBuilder<List<ProductModel>>(
+        stream: productProvider.featuredProducts,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.black),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+
+          final allFeatured = snapshot.data ?? [];
+          final filteredProducts = selectedCategory == 'ALL'
+              ? allFeatured
+              : allFeatured
+                    .where((p) => p.category.toUpperCase() == selectedCategory)
+                    .toList();
+
+          if (filteredProducts.isEmpty) {
+            return Container(
+              height: 200,
+              alignment: Alignment.center,
+              child: Text(
+                'No products found in this category.',
+                style: theme.textTheme.bodyMedium,
+              ),
+            );
+          }
+
+          return GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -290,32 +301,48 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => Navigator.pushNamed(
                   context,
                   AppRoutes.productDetails,
-                  arguments: product,
+                  arguments: product.id,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          image: DecorationImage(
-                            image: NetworkImage(product['image']),
-                            fit: BoxFit.cover,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: CachedNetworkImage(
+                          imageUrl: product.image,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          placeholder: (context, url) => Container(
+                            color: Colors.grey[200],
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            color: Colors.grey[200],
+                            child: const Icon(
+                              Icons.image_not_supported,
+                              size: 50,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      product['name'],
+                      product.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      product['price'],
+                      'LKR ${product.price.toStringAsFixed(2)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: Colors.black54,
                       ),
@@ -324,8 +351,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             },
-          ),
+          );
+        },
+      ),
     );
   }
-
 }

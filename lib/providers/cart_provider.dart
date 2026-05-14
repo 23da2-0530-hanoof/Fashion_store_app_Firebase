@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../models/product_model.dart';
 
 class CartItem {
-  final Map<String, dynamic> product;
+  final ProductModel product;
   final String size;
   int quantity;
 
@@ -14,16 +15,16 @@ class CartProvider extends ChangeNotifier {
   List<CartItem> get items => _items;
 
   double get totalPrice {
-    return _items.fold(0, (sum, item) {
-      // Remove any non-numeric/dot characters (like $, LKR, etc.)
-      String priceStr = item.product['price'].toString().replaceAll(RegExp(r'[^0-9.]'), '');
-      double price = double.tryParse(priceStr) ?? 0.0;
-      return sum + (price * item.quantity);
-    });
+    return _items.fold(
+      0,
+      (sum, item) => sum + (item.product.price * item.quantity),
+    );
   }
 
-  void addItem(Map<String, dynamic> product, String size) {
-    final index = _items.indexWhere((item) => item.product['name'] == product['name'] && item.size == size);
+  void addItem(ProductModel product, String size) {
+    final index = _items.indexWhere(
+      (item) => item.product.id == product.id && item.size == size,
+    );
     if (index >= 0) {
       _items[index].quantity++;
     } else {
